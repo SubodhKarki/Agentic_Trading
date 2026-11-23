@@ -42,6 +42,20 @@ on the verdict AND on each checklist item.
   (`list_scheduled_tasks` returns empty there — not evidence the task is gone).
   The new 7am health card does NOT depend on this task or on any device binding: Supabase posts it
   over the webhook in `stock.config`, so it keeps arriving while the relay is down.
+  **It went off a SECOND time on 2026-11-18, and this one is different** (quiet alarm 2026-11-22):
+  `enabled=false` with an **empty** `suspension_reason`. An empty reason is not a Mac-absent skip,
+  so the catch-up watchdog will NOT revive it — waking the Mac does nothing. Only the owner
+  switching it back on fixes this variant. Re-confirmed 2026-11-22 that `list_scheduled_tasks`
+  returns empty from an `Automation` session, so no AI session here can re-enable it.
+  That outage proved the card's design: the four unattended 7:01am CT cards on 2026-11-19..22
+  all arrived while the relay was dead.
+  **Checks that lived inside that task are blind whenever it is off.** The ledger-backup
+  staleness check was one, so on 2026-11-22 it moved into `stock.mac_health_card()`, which
+  nothing can silently disable. The unpushed-git check is still only in the task; it had nothing
+  to report on 2026-11-22 (all repos clean), but it is unwatched while the task is off.
+  Month-end picks are NOT at risk from this: `s3-picks-missing-alarm` and
+  `top3-picks-missing-alarm` are pg_cron jobs, and the Mac's `*_discord_push.py` fallback
+  still posts the picks themselves.
 - Which machine am I on? The session's linked computer name (`get_device_info`), or `scutil --get ComputerName` in the
   user's Terminal. (`hostname` inside Claude's device shell just says `claude` — not useful.)
 - Never run the autonomous_Stock launchd jobs on both Macs at once (duplicate Discord posts, two ledgers).
