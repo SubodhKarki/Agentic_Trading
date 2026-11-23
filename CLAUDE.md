@@ -51,8 +51,11 @@ on the verdict AND on each checklist item.
   all arrived while the relay was dead.
   **Checks that lived inside that task are blind whenever it is off.** The ledger-backup
   staleness check was one, so on 2026-11-22 it moved into `stock.mac_health_card()`, which
-  nothing can silently disable. The unpushed-git check is still only in the task; it had nothing
-  to report on 2026-11-22 (all repos clean), but it is unwatched while the task is off.
+  nothing can silently disable. **The unpushed-git check moved there too, the same day**, so
+  neither check depends on that task any more: `mac_health.py` reports commits ahead of origin
+  for Agentic_Trading, autonomous_Stock and UW_agentic_claude, and the card prints them under
+  "Needs a look" (and, in the DOWN card, as work that exists only on an unreachable machine).
+  `launchd_pro` is excluded on purpose — it has no remote, so it would alarm forever.
   Month-end picks are NOT at risk from this: `s3-picks-missing-alarm` and
   `top3-picks-missing-alarm` are pg_cron jobs, and the Mac's `*_discord_push.py` fallback
   still posts the picks themselves.
