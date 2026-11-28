@@ -59,6 +59,24 @@ on the verdict AND on each checklist item.
   Month-end picks are NOT at risk from this: `s3-picks-missing-alarm` and
   `top3-picks-missing-alarm` are pg_cron jobs, and the Mac's `*_discord_push.py` fallback
   still posts the picks themselves.
+  **A THIRD check moved out on 2026-11-28: the Alpha Vantage cross-check of the month's 20
+  picks** (the GRML split-adjustment guard, forward-test change log 2026-10-06 item d). That one
+  existed ONLY inside the relay task — no script in the repo, no file in `sql/` — so it had been
+  dead since 2026-11-18 and would have been dead for the 2026-11-30 picks. It is now
+  `stock.s3_pricecheck_tick()` + pg_cron job `s3-pricecheck`
+  (`autonomous_Stock/sql/2026-11-28_s3_pricecheck_guard.sql`). It needs no Mac: the picks file
+  arrives in the cloud inside `stock.ledger_snapshots.files`. It DOES need an `alphavantage_key`
+  in the Supabase vault, which only the owner can add; until then it posts one card a month
+  saying the guard is off rather than passing silently.
+- **The daily quiet alarm's wording is NOT reliable — read the card, not its "cost while off"
+  paragraph** (found 2026-11-28). That alarm is a cloud ROUTINE whose text the model rewrites
+  each run from a prompt that still describes the pre-2026-11-22 layout, so for six mornings
+  running it claimed "the Mac + ledger-backup + unpushed-git health checks are not running"
+  while quoting the 07:01 CT health card — which IS those checks — as proof Discord was alive.
+  It also named the Alpha Vantage guard on the 25th and 27th and dropped it on the 28th, and
+  that was the one claim that was true. The facts it gets right are the task states
+  (`enabled`, `suspension_reason`, last run); treat its consequences as stale prose. Fixing the
+  prompt needs the owner's login, like re-enabling the task itself.
 - Which machine am I on? The session's linked computer name (`get_device_info`), or `scutil --get ComputerName` in the
   user's Terminal. (`hostname` inside Claude's device shell just says `claude` — not useful.)
 - Never run the autonomous_Stock launchd jobs on both Macs at once (duplicate Discord posts, two ledgers).
