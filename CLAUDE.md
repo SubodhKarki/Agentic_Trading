@@ -65,9 +65,15 @@ on the verdict AND on each checklist item.
   dead since 2026-11-18 and would have been dead for the 2026-11-30 picks. It is now
   `stock.s3_pricecheck_tick()` + pg_cron job `s3-pricecheck`
   (`autonomous_Stock/sql/2026-11-28_s3_pricecheck_guard.sql`). It needs no Mac: the picks file
-  arrives in the cloud inside `stock.ledger_snapshots.files`. It DOES need an `alphavantage_key`
-  in the Supabase vault, which only the owner can add; until then it posts one card a month
-  saying the guard is off rather than passing silently.
+  arrives in the cloud inside `stock.ledger_snapshots.files`. **It needs no key either, since
+  2026-11-29**: Alpha Vantage only issues one through a signup form that needs an email address,
+  so the guard would have sat waiting on a manual step — the very thing that killed the original
+  check. It now reads a keyless endpoint, and compares the picker's own 21/252 TRADING-day
+  definition instead of a calendar month-end approximation, which it reproduces to 0.0pp on all
+  20 of October's picks (the approximation was out by up to 58pp and would have flagged a correct
+  pick while missing a worse gap). Live file:
+  `autonomous_Stock/sql/2026-11-29_s3_pricecheck_keyless.sql`; the reasoning and the dials are in
+  that repo's CLAUDE.md.
 - **The daily quiet alarm's wording is NOT reliable — read the card, not its "cost while off"
   paragraph** (found 2026-11-28). That alarm is a cloud ROUTINE whose text the model rewrites
   each run from a prompt that still describes the pre-2026-11-22 layout, so for six mornings
