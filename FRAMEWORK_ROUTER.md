@@ -46,7 +46,10 @@ trap 3" in `UW_agentic_claude/docs/UW_ALERT_FILTERS.md`.
 
 It is still the row to be careful with, for a different reason: it has **no
 upper DTE bound**, so a single alert from it can be anything from next week to
-a LEAP. One it produced on 2026-08-25 was 479 DTE. Check the expiry on the
+a LEAP. One it produced on 2026-08-25 was 479 DTE. That open top end is a
+**deliberate choice of the owner's, confirmed 2026-12-10** — it is not a gap
+awaiting a fix, and it should not be aligned with the ceilings on the other
+rules. Check the expiry on the
 screenshot and pick the tier by the actual DTE — Standard or Take the Trade at
 14+, Scalp-5 Core or Scalp-Flex at 8–14 — rather than assuming the rule's name
 means the framework's Take-the-Trade tier. "TAKE THE TRADE (3+ green)" is
