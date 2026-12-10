@@ -22,6 +22,31 @@ operating framework — see the conflict in section 2.
 One doc per chat. Do not paste two and ask the AI to reconcile them; they use
 the same tier names for different numbers.
 
+### 1a. The same rule, by the alert name you will actually see
+
+Route on the **direction and DTE in the screenshot**, not on the rule's name.
+Names in this account have been wrong before. As of 2026-12-10 the six live
+UW rules map like this:
+
+| UW alert name | What it fires on | Paste |
+|---|---|---|
+| `CALL 0-7DTE $750K` | calls, 0–7 DTE | `0-7DTE_GoNoGo_Framework_InMemory.md` |
+| `TAKE THE TRADE (3+ green)` | calls, **0–5 DTE** | `0-7DTE_GoNoGo_Framework_InMemory.md` |
+| `SCALP-8to16DTE 5% only` | calls, 8–16 DTE | `GoNoGo_Framework_InMemory.md` |
+| `CALL 8-60DTE ITM swing` | calls, 8–60 DTE, ITM | `GoNoGo_Framework_InMemory.md` |
+| `myFLOW watch ALERT` | calls, 14–90 DTE | `GoNoGo_Framework_InMemory.md` |
+| `PUTs TakeTrade 7-45DTE` | puts, 7–45 DTE | `Puts_inMemory_GoNoGo_framework.md` |
+
+**`TAKE THE TRADE (3+ green)` is the trap in this table.** "Take the Trade" is
+the name of the *top tier in the general call framework*, so the name points
+at the wrong document. The rule stores `dte <= 5` with no floor, which puts
+every alert it produces in the 0–7 DTE framework instead. Go by the DTE in the
+screenshot.
+
+Two consequences of the rename done on 2026-12-10: alerts that arrived before
+that date carry the old names `0DTE - 0-7days` and `Watch Swing bull Flow
+alerts`, and they route exactly as their replacements above do.
+
 ---
 
 ## 2. The two known conflicts
