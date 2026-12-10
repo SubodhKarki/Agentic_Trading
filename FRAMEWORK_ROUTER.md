@@ -155,8 +155,12 @@ no score, because it looks the same as a real one.
   direction-blind — they have no market-regime gate and will happily fire into
   a falling tape.
 - **PUTs are paper-only.** `Puts_inMemory_GoNoGo_framework.md` states the first
-  10 PUT trades are logged as mock, with no real orders, until you explicitly
-  end the validation phase. This matters now: the UW put rule was repaired on
+  3 PUT trades are logged as mock, with no real orders, until you explicitly
+  end the validation phase. **Lowered from 10 to 3 on 2026-12-10**, after
+  Supabase showed 0 of 10 had ever been logged — the rule feeding that
+  framework had been unsatisfiable since creation, so the phase never
+  started. The bar is sized for operational validation, not for measuring
+  edge. This matters now: the UW put rule was repaired on
   2026-12-10 after never having fired, so put alerts are about to arrive for
   the first time. Decide deliberately whether the mock phase still stands.
 - **The ticker-history snapshot is stale.** §7a of

@@ -12,14 +12,14 @@ the checklist. The goal is consistency and discipline, not eliminating every
 losing trade — see Section 11 (Philosophy).
 
 **Current system state: MOCK / PAPER TRADING ONLY.** PUT is a new, unproven
-direction for this system. The first 10 PUT trades are logged as mock
+direction for this system. The first 3 PUT trades are logged as mock
 entries (no real Robinhood orders placed) to validate the alert config, the
 aggregation logic, and the Five Checks scoring against real market data
 before any real money moves on the PUT side. Do not place a real order on a
 PUT signal under this framework until the person explicitly says the
 validation phase is over and real execution is authorized.
 
-> **Status as of 2026-12-10: 0 of 10. The validation phase never started.**
+> **Status as of 2026-12-10: 0 of 3. The validation phase never started.**
 > Verified in Supabase — `mock_put_trades` 0 rows, `put_trades` 0 rows.
 > The reason is not caution or discipline. The UW alert rule that feeds this
 > framework (`PUTs TakeTrade 7-45DTE`) was **arithmetically unsatisfiable**
@@ -32,13 +32,40 @@ validation phase is over and real execution is authorized.
 >
 > The ALHC 9/17/2026 entry in section 9 is a retroactive review of an alert
 > seen elsewhere, scored NO-GO. It is a documented pattern, not a logged mock
-> trade, and does not count toward the 10.
+> trade, and does not count toward the 3.
 >
 > Three fixes landed on 2026-12-10: `MIN ASK %` `70` → `0.7`, the sweep
 > exclusion removed, and `MIN VOLUME / OI RATIO` `3` → `1.5`. The rule has
 > therefore never run in its current form. Its zero hits are now a fact about
 > the past and say nothing about the thresholds. Details:
 > `UW_agentic_claude/docs/UW_ALERT_FILTERS.md`.
+
+> **Decision 2026-12-10 — the mock bar is lowered from 10 trades to 3.**
+> The owner's call, made after the 0-of-10 finding above.
+>
+> The reasoning that supports it: this section states the mock phase exists
+> to validate "the alert config, the aggregation logic, and the Five Checks
+> scoring against real market data." That is **operational** validation —
+> proving the machinery runs end to end and the scoring produces sane calls.
+> It is not an estimate of edge, and it was never going to be: ten trades
+> gives no statistical confidence in a win rate either. A bar sized for
+> testing plumbing should be sized by how many passes it takes to see the
+> plumbing work, not by how many it takes to measure an edge.
+>
+> The cost, stated plainly: 3 passes can miss an intermittent defect that 10
+> would surface. The risk is a bug that shows up only on a particular shape
+> of input — fragmented flow, a gap open, an early assignment. Watch for
+> those specifically across the three, rather than treating a clean run of
+> three as proof the system is sound.
+>
+> **Not changed by this decision:** the 0DTE PUT exclusion still requires
+> **10 real post-mock Take-the-Trade PUT trades** before it is reassessed.
+> That is a different bar on a different tier — highest variance, short
+> gamma — and lowering the mock bar says nothing about it. Left at 10
+> deliberately.
+>
+> Also unchanged: every entry still needs the owner's explicit approval,
+> mock or live, and no unattended autonomous trading, mock or real.
 
 Two things need to actually be available in this session:
 1. **Live market data access** — quotes, RSI/VWAP/MACD, earnings dates, IV
@@ -356,7 +383,7 @@ OR: flagged, X hours remain.
 **7 · Sizing** — [1/2/3] contracts recommended, [setup strength tier from
 Section 1], stop at [-25%/-20%]
 
-**8 · Mode** — MOCK (validation phase, trade #N of 10) / LIVE
+**8 · Mode** — MOCK (validation phase, trade #N of 3) / LIVE
 
 ---
 
@@ -391,7 +418,7 @@ reasoning.
 **Biggest risk:** [one sentence]
 **Thesis:** [one sentence]
 **Invalidation:** [one sentence]
-**Mode:** MOCK (trade #N of 10) / LIVE
+**Mode:** MOCK (trade #N of 3) / LIVE
 
 # VERDICT: 🟢 GO / 🟡 CAUTION / 🔴 NO-GO
 
