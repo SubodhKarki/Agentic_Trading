@@ -57,8 +57,8 @@ of which chat, which AI, or which account is running it.
 |---|---|---|---|---|---|---|---|
 | **Standard** | 14+ | $500K+ | 65%+ | 1.5x+ | 1 | -25% | Baseline tier |
 | **Take the Trade** | 14+ | $1M+ | 80%+ | 3x+ | 2 (max) | -20% | High conviction only |
-| **Scalp-5 Core** | 7-14 | Standard/TTT thresholds apply | — | — | — | — | Watchlist only: NVDA, NBIS, META, GOOGL, AVGO, PLTR. Mon-Wed entry only, no entry after 3pm CST, 1-2 day hold |
-| **Scalp-Flex** | 5-14 | $500K+ | 65%+ | 1.5x+ | 1 | -20% | Any liquid large-cap (market cap $10B+, option OI on strike 100+, spread ≤8% of ask) — no fixed watchlist. No weekend carry. |
+| **Scalp-5 Core** | 8-14 | Standard/TTT thresholds apply | — | — | — | — | Watchlist only: NVDA, NBIS, META, GOOGL, AVGO, PLTR. Mon-Wed entry only, no entry after 3pm CST, 1-2 day hold |
+| **Scalp-Flex** | 8-14 | $500K+ | 65%+ | 1.5x+ | 1 | -20% | Any liquid large-cap (market cap $10B+, option OI on strike 100+, spread ≤8% of ask) — no fixed watchlist. No weekend carry. |
 
 **Scope: this document is the CALL framework for swing-length flow.** Anything
 0-7 DTE goes to `0-7DTE_GoNoGo_Framework_InMemory.md`, a separate standalone
@@ -71,13 +71,18 @@ on 2026-12-10. It duplicated the 0-7 doc's range at different thresholds
 document you happened to open. The alert config below (DTE MIN ~5) never fed
 it in any case.
 
-**Known remaining overlap — not yet resolved.** Scalp-Flex still reads 5-14
-and Scalp-5 Core 7-14, so their low ends reach into the 0-7 doc's territory at
-5, 6 and 7 DTE, where that doc's Standard-Short (3-5) and Extended-Scale (6-7)
-demand $750K/75%/2.5x against Scalp-Flex's $500K/65%/1.5x. **Under the router
-the 0-7 doc wins below 8 DTE.** Narrowing these two tiers to 8-14 would make
-the table self-consistent, but that changes live trading thresholds and is the
-owner's decision, not a documentation fix. See `FRAMEWORK_ROUTER.md`.
+**Scalp-Flex and Scalp-5 Core were narrowed to 8-14 on 2026-12-10.** They
+previously read 5-14 and 7-14, reaching into the 0-7 doc's territory at 5, 6
+and 7 DTE, where that doc's Standard-Short (3-5) and Extended-Scale (6-7)
+demand $750K/75%/2.5x against Scalp-Flex's $500K/65%/1.5x — the same alert
+scoring two ways. The boundary is now hard at 8 DTE and the two tables no
+longer overlap anywhere.
+
+**Coverage after the change:** 0-7 DTE → the 0-7 doc. 8-14 → Scalp-5 Core or
+Scalp-Flex. 14+ → Standard or Take the Trade. No gap, no overlap.
+
+Note the alert config below still reads **DTE MIN ~5**, so 5-7 DTE alerts will
+keep arriving. They are no longer scorable here — route them to the 0-7 doc.
 
 **A signal only fits ONE tier** — don't force a Scalp-5-DTE alert into Standard's 14+ floor, and don't let a UW-assigned tag ("Take the Trade") override what the actual numbers qualify for. Re-classify based on premium/ask/vol-oi/DTE yourself every time.
 

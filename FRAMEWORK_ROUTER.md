@@ -50,22 +50,24 @@ rather than one row bolted onto a swing framework.
 general doc's own alert config was already DTE MIN ~5, so the tier could never
 fire from it anyway.
 
-### 2c. 5–7 DTE calls still overlap — open
+### 2c. 5–7 DTE calls — closed 2026-12-10
 
-Removing 0DTE Express did not close the whole gap. The general doc's
-**Scalp-Flex (5-14)** and **Scalp-5 Core (7-14)** still reach below 8 DTE:
+Removing 0DTE Express did not close the whole gap: **Scalp-Flex (5-14)** and
+**Scalp-5 Core (7-14)** still reached below 8 DTE, where the 0-7 doc demands
+$750K/75%/2.5x against Scalp-Flex's $500K/65%/1.5x.
 
-| 5–7 DTE call | General doc (Scalp-Flex) | 0–7 DTE doc |
-|---|---|---|
-| Premium | $500K+ | **$750K+** |
-| Ask side | 65%+ | **75%+** |
-| Vol/OI | 1.5x+ | **2.5x+** |
+Both tiers were narrowed to **8-14**. The `strategy.py` comment citing the old
+7-14 range was updated in the same change. The boundary is now hard:
 
-**The router's rule still decides it: below 8 DTE, the 0–7 doc wins.** The
-permanent fix is to narrow those two tiers to 8-14, but that changes live
-trading thresholds rather than just tidying a document, so it is left for the
-owner. Until then the two tables disagree and the routing rule is what keeps
-them from both being used.
+| DTE | Framework |
+|---|---|
+| 0–7 | `0-7DTE_GoNoGo_Framework_InMemory.md` |
+| 8–14 | general doc — Scalp-5 Core or Scalp-Flex |
+| 14+ | general doc — Standard or Take the Trade |
+
+No gap, no overlap. **One caveat:** the general doc's alert config still reads
+DTE MIN ~5, so 5-7 DTE alerts keep arriving and must be routed to the 0-7 doc
+rather than scored where they land.
 
 ### 2b. The two PUT docs disagree on every threshold
 
