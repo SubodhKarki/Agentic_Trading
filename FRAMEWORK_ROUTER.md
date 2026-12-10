@@ -69,7 +69,7 @@ No gap, no overlap. The general doc's documented alert floor was raised from
 ~5 to **8** in the same change, so the alert config and the tiers agree.
 
 **The live rules were brought into line the same day.** `SCALP-8to16DTE 5% only`
-and `Watch Swing bull Flow alerts` both carried MIN DTE 7; both are now **8**,
+and `CALL 8-60DTE ITM swing` both carried MIN DTE 7; both are now **8**,
 verified in the stored config. The boundary holds in the account, not just on
 paper.
 
