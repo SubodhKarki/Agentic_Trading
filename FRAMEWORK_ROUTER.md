@@ -44,12 +44,28 @@ tiers or numbers between the two."* The numbers genuinely differ:
 purpose-built (hard 2:45pm CST close, max-hold rules, % buying-power sizing)
 rather than one row bolted onto a swing framework.
 
-**Caveat worth your attention:** the general doc was edited *later*
-(2026-10-06) than the 0–7 doc (2026-09-29), so "0DTE Express" may be the newer
-thinking rather than a leftover. This router picks the dedicated doc, but the
-real fix is to delete the "0DTE Express" row from the general doc so it cannot
-be reached by accident. **That deletion has not been made** — decide it
-yourself rather than leaving two live answers.
+**Resolved 2026-12-10:** the "0DTE Express" row was deleted from
+`GoNoGo_Framework_InMemory.md`, along with its three downstream references
+(the day-trade note, the DTE-gap check and the exit-mechanics line). The
+general doc's own alert config was already DTE MIN ~5, so the tier could never
+fire from it anyway.
+
+### 2c. 5–7 DTE calls still overlap — open
+
+Removing 0DTE Express did not close the whole gap. The general doc's
+**Scalp-Flex (5-14)** and **Scalp-5 Core (7-14)** still reach below 8 DTE:
+
+| 5–7 DTE call | General doc (Scalp-Flex) | 0–7 DTE doc |
+|---|---|---|
+| Premium | $500K+ | **$750K+** |
+| Ask side | 65%+ | **75%+** |
+| Vol/OI | 1.5x+ | **2.5x+** |
+
+**The router's rule still decides it: below 8 DTE, the 0–7 doc wins.** The
+permanent fix is to narrow those two tiers to 8-14, but that changes live
+trading thresholds rather than just tidying a document, so it is left for the
+owner. Until then the two tables disagree and the routing rule is what keeps
+them from both being used.
 
 ### 2b. The two PUT docs disagree on every threshold
 

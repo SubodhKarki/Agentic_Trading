@@ -41,11 +41,11 @@ of which chat, which AI, or which account is running it.
 
 - Check live buying power via the broker connector before every sizing decision — never use a remembered or assumed number.
 - **Trade only on the Agentic account. If the connected Robinhood login has more than one account, confirm which one is the Agentic/trading-enabled account before placing any order — never assume the first one returned is correct.**
-- **PDT rule eliminated (updated 9/18/2026):** the $25,000 minimum equity requirement and the Pattern Day Trader designation itself were eliminated (SEC-approved 4/14/2026, effective 6/4/2026); Robinhood has removed PDT flags from accounts accordingly. The old day-trade-count check for 0DTE Express (4th same-ticker-or-not day trade in 5 business days = hard NO-GO) no longer applies. A $2,000 minimum equity requirement still applies to trade on margin generally — worth a quick buying-power sanity check, but not a day-trade-count gate.
+- **PDT rule eliminated (updated 9/18/2026):** the $25,000 minimum equity requirement and the Pattern Day Trader designation itself were eliminated (SEC-approved 4/14/2026, effective 6/4/2026); Robinhood has removed PDT flags from accounts accordingly. The old day-trade-count check for same-day tiers (4th same-ticker-or-not day trade in 5 business days = hard NO-GO) no longer applies. A $2,000 minimum equity requirement still applies to trade on margin generally — worth a quick buying-power sanity check, but not a day-trade-count gate.
 
 **UW alert filter recommendations (added 10/5/2026, based on this week's no-go pattern):** these belong in the myFLOW filter config itself, not just this scoring doc — set them there to cut down on alerts that fail this framework before they're even sent:
 - **Open Interest MIN: 50-100.** Would have pre-filtered SPCX (OI 0), C (OI 25), NG (OI 0), ONT (OI 0) — four of the worst alerts this week.
-- **Days To Expiry MIN: ~5, MAX: ~90.** Kills the ORCL-style tier-gap (3 DTE) and both LEAPS alerts (NG/ONT at 400+ DTE). Set up a separate 0DTE-specific alert (0-2 DTE) if that tier should still fire.
+- **Days To Expiry MIN: ~5, MAX: ~90.** Kills the ORCL-style tier-gap (3 DTE) and both LEAPS alerts (NG/ONT at 400+ DTE). Short-dated flow is handled by the separate `0DTE - 0-7days` UW rule and scored with `0-7DTE_GoNoGo_Framework_InMemory.md`, not here.
 - **Market Cap MIN: ~$2B.** Screens out thin small-caps like NG (~$6.65/share, likely sub-$1B).
 - **No filter fixes the recurring #1 failure reason (missing catalyst)** — that stayed a manual Check #2/#5 judgment call on nearly every alert this week (KVYO, AGI, ORCL, PATH, RBLX, IOT, LITE, FRO, C, TSLA) and will keep being one; no UW field screens for "is there real news behind this."
 
@@ -59,7 +59,25 @@ of which chat, which AI, or which account is running it.
 | **Take the Trade** | 14+ | $1M+ | 80%+ | 3x+ | 2 (max) | -20% | High conviction only |
 | **Scalp-5 Core** | 7-14 | Standard/TTT thresholds apply | — | — | — | — | Watchlist only: NVDA, NBIS, META, GOOGL, AVGO, PLTR. Mon-Wed entry only, no entry after 3pm CST, 1-2 day hold |
 | **Scalp-Flex** | 5-14 | $500K+ | 65%+ | 1.5x+ | 1 | -20% | Any liquid large-cap (market cap $10B+, option OI on strike 100+, spread ≤8% of ask) — no fixed watchlist. No weekend carry. |
-| **0DTE Express** | 0-2 | $500K+ | 85%+ | 5x+ | 1 | -15%/+20% pair, no ladder | Must close by 3:30pm ET, no exceptions |
+
+**Scope: this document is the CALL framework for swing-length flow.** Anything
+0-7 DTE goes to `0-7DTE_GoNoGo_Framework_InMemory.md`, a separate standalone
+framework with its own tiers, stops and hold rules — do not merge its numbers
+with these.
+
+A **"0DTE Express"** tier (0-2 DTE, $500K/85%/5x) was removed from this table
+on 2026-12-10. It duplicated the 0-7 doc's range at different thresholds
+($1M/80%/3x there), so the same alert scored differently depending on which
+document you happened to open. The alert config below (DTE MIN ~5) never fed
+it in any case.
+
+**Known remaining overlap — not yet resolved.** Scalp-Flex still reads 5-14
+and Scalp-5 Core 7-14, so their low ends reach into the 0-7 doc's territory at
+5, 6 and 7 DTE, where that doc's Standard-Short (3-5) and Extended-Scale (6-7)
+demand $750K/75%/2.5x against Scalp-Flex's $500K/65%/1.5x. **Under the router
+the 0-7 doc wins below 8 DTE.** Narrowing these two tiers to 8-14 would make
+the table self-consistent, but that changes live trading thresholds and is the
+owner's decision, not a documentation fix. See `FRAMEWORK_ROUTER.md`.
 
 **A signal only fits ONE tier** — don't force a Scalp-5-DTE alert into Standard's 14+ floor, and don't let a UW-assigned tag ("Take the Trade") override what the actual numbers qualify for. Re-classify based on premium/ask/vol-oi/DTE yourself every time.
 
@@ -135,7 +153,7 @@ every single order, not just during a full Go/No-Go score.**
 - **Multi-alert dedup:** if you see the same ticker/strike/expiration fire multiple times close together, check whether it's the same print tagged by multiple rule labels (same Total Prem + Vol + Price = same print, count once) before summing cumulative premium.
 - **Multi% check (added 10/5/2026):** check the alert's Multi% field before trusting the Ask-Side%/premium as a clean directional signal. Multi% is the share of volume that's part of a multi-leg structure (spreads), not a naked single-leg buy. Above ~30-40% multi-leg, the ask-side/premium numbers stop meaning what they normally mean — you can't read "100% ask-side" as pure directional conviction when it's one leg of a spread. **100% multi-leg (seen on NG, ONT 10/2-10/5/2026) → treat as a different signal type entirely, not scoreable against the normal tiers, hard NO-GO.** 50-80% (FRO 10/1/2026, 70.83%) → caution at minimum, treat cumulative premium and ask-side% as unreliable.
 - **OI minimum (added 10/5/2026):** OI below ~50-100 contracts makes Vol/OI meaningless regardless of how large the multiple looks — a "107x" on OI of 25 (C, 10/1) or literal 0 OI (SPCX 9/21, NG/ONT 10/2-10/5) is not conviction, it's an empty denominator. Flag any OI under 50 as a real liquidity/data-quality concern, not just a number to note in passing.
-- **DTE gap check:** if the alert's DTE doesn't land inside ANY tier's stated range (e.g. 3-4 days — too long for 0DTE Express's 0-2, too short for Scalp-Flex's 5-14; seen on ORCL 9/29/2026), that's a structural disqualifier by itself. Don't force it into the nearest tier.
+- **DTE gap check:** if the alert's DTE doesn't land inside ANY tier's stated range (e.g. 3-4 days — below this framework's 8 DTE floor but inside the 0-7 DTE doc's range, so it belongs there, not here; seen on ORCL 9/29/2026), that's a structural disqualifier by itself. Don't force it into the nearest tier.
 - **LEAPS / very long DTE (90+ days, especially 150+):** these fall outside what this framework's tiers were built to score (Standard/TTT's "14+" was never meant to mean "any length"). Combined with high Multi% and/or zero OI, as seen on both LEAPS alerts this week, treat as out-of-scope and NO-GO rather than trying to fit the numbers into Standard or Take-the-Trade.
 
 ## 4a. Thesis Invalidation (write this BEFORE entry, every trade)
@@ -168,7 +186,7 @@ away in the moment.
 
 At 1 contract, a "25-33% tranche" rounds to 0 — just ratchet the stop, no partial sale.
 
-**0DTE Express — no ladder:** -15% stop / +20% target, full position, close by 3:30pm ET regardless.
+**0-7 DTE exits are not covered here** — the 0-7 DTE framework has its own stops, targets and hard close times. Use that doc.
 
 **INTC-specific override:** if an open INTC position reaches +10%+ intraday, sell the full position same day — do not use the ladder. (Two documented losses on this ticker; it doesn't get the benefit of a multi-day trail.)
 
