@@ -68,14 +68,15 @@ Both tiers were narrowed to **8-14**. The `strategy.py` comment citing the old
 No gap, no overlap. The general doc's documented alert floor was raised from
 ~5 to **8** in the same change, so the alert config and the tiers agree.
 
-**The live rules were brought into line the same day.** `SCALP-7to14DTE 5% only`
+**The live rules were brought into line the same day.** `SCALP-8to16DTE 5% only`
 and `Watch Swing bull Flow alerts` both carried MIN DTE 7; both are now **8**,
 verified in the stored config. The boundary holds in the account, not just on
 paper.
 
-`SCALP-7to14DTE 5% only` still stores DTE **8-16**, not the 7-14 its name
-claims — and its "5% only" label was storing 500% until today. Rule names in
-this account are labels. Read the stored values.
+That rule was also **renamed** the same day, from `SCALP-7to14DTE 5% only` to
+`SCALP-8to16DTE 5% only`, so its name finally matches what it stores — and its
+"5% only" label, which was holding 500%, is true as well. Both were wrong for
+six months. Rule names in this account are labels: read the stored values.
 
 ### 2b. The two PUT docs disagree on every threshold
 
