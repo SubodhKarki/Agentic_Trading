@@ -95,7 +95,8 @@ on the verdict AND on each checklist item.
 |---|---|---|
 | `autonomous_Stock/` (submodule) | Systematic stock strategies. **Active: S3 Top 20 momentum** (paper $10k + live $250). | `autonomous_Stock/HANDOFF.md` (top section), then `momentum_s3_top20_forward_test.md` |
 | `UW_agentic_claude/` (submodule) | Options side: Unusual Whales alerts → playbook scoring → Discord; trailing-stop/ladder engine; trade journal (xlsx + Supabase SQL). | `UW_agentic_claude/CLAUDE.md`, `README.md`, `SETUP.md` |
-| `*GoNoGo*.md`, `PUT_Options_Flow_*.md` | Options Go/No-Go frameworks (0-7 DTE, 7-45 DTE, puts) | as needed |
+| `FRAMEWORK_ROUTER.md` | **Which Go/No-Go doc to use for which alert**, the two known conflicts between them, and the scoring-only preamble for screenshot chats | **before pasting any framework into a chat** |
+| `*GoNoGo*.md`, `PUT_Options_Flow_*.md` | The four Go/No-Go frameworks themselves (calls 8+ DTE, calls 0-7 DTE, puts operational, puts spec) | via the router |
 | `Supabase_Review_Guide.md` | Trade-journal database notes | as needed |
 | `GIT_SETUP.md` | Repo layout, submodule workflow, new-machine setup, sandbox git quirks | **before any git command** |
 

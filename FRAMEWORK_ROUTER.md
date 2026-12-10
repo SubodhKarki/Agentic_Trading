@@ -1,0 +1,145 @@
+# Which Go/No-Go framework do I use? — router
+
+Written 2026-12-10. **Read this before pasting a framework into an AI chat.**
+
+You have four Go/No-Go documents. They are **not combined**, they disagree with
+each other in two places, and the wrong one gives you the wrong thresholds.
+
+---
+
+## 1. The routing rule
+
+| The alert is | Paste this |
+|---|---|
+| a **CALL**, 8 DTE or more | `GoNoGo_Framework_InMemory.md` |
+| a **CALL**, 0–7 DTE | `0-7DTE_GoNoGo_Framework_InMemory.md` |
+| a **PUT** | `Puts_inMemory_GoNoGo_framework.md` |
+
+`PUT_Options_Flow_Go_NoGo_Framework_7-45_DTE.md` is a **reference spec, not a
+session doc.** It holds the original put baseline table. Do not paste it as the
+operating framework — see the conflict in section 2.
+
+One doc per chat. Do not paste two and ask the AI to reconcile them; they use
+the same tier names for different numbers.
+
+---
+
+## 2. The two known conflicts
+
+### 2a. CALL alerts at 0–2 DTE have two owners
+
+`GoNoGo_Framework_InMemory.md` contains a **"0DTE Express"** tier covering 0–2
+DTE. `0-7DTE_GoNoGo_Framework_InMemory.md` covers the same range, and states
+outright: *"separate, standalone framework from the 7-45 DTE doc — do not merge
+tiers or numbers between the two."* The numbers genuinely differ:
+
+| 0–2 DTE call | General doc ("0DTE Express") | 0–7 DTE doc |
+|---|---|---|
+| Premium | $500K+ | **$1M+** |
+| Ask side | **85%+** | 80%+ |
+| Vol/OI | **5x+** | 3x+ |
+| Stop | −15% / +20% pair | −15% |
+
+**Ruling for this router: 0–7 DTE always uses the 0–7 DTE doc.** Its tiers are
+purpose-built (hard 2:45pm CST close, max-hold rules, % buying-power sizing)
+rather than one row bolted onto a swing framework.
+
+**Caveat worth your attention:** the general doc was edited *later*
+(2026-10-06) than the 0–7 doc (2026-09-29), so "0DTE Express" may be the newer
+thinking rather than a leftover. This router picks the dedicated doc, but the
+real fix is to delete the "0DTE Express" row from the general doc so it cannot
+be reached by accident. **That deletion has not been made** — decide it
+yourself rather than leaving two live answers.
+
+### 2b. The two PUT docs disagree on every threshold
+
+| PUT, 7–45 DTE | `PUT_..._7-45_DTE.md` (spec) | `Puts_inMemory_...md` (operational) |
+|---|---|---|
+| Ask side | 65%+ | **80%+** |
+| Vol/OI | 1.5x+ | **3x+** |
+| Premium | $500K+ | $500K watch floor, **$900K+ deduped** to grade |
+| OI floor | — | **50+** |
+| Stop | −25% / −20% strong | −25% |
+
+The operational doc is materially stricter. **Use `Puts_inMemory`** — it is the
+one written to be held in session, and it carries the aggregation rule, the
+circuit breaker and the exit ladder.
+
+For context, the live UW alert rule `PUTs TakeTrade 7-45DTE` fires at **70%**
+ask-side with Vol/OI 3 and OI 50. That sits between the two docs, and that is
+fine by design: the alert is the *watch* trigger, the framework is the *trade*
+grade. A fired alert is not a qualifying setup.
+
+---
+
+## 3. Copy-paste preamble for a screenshot chat
+
+Both call docs open by requiring a **connected Robinhood account that can place
+and cancel real orders**, and a live market-data feed. A chat where you paste a
+screenshot has neither. Without saying so, the AI will either invent the data
+checks or stall on the execution steps.
+
+Paste this above the framework:
+
+> I am going to paste a Go/No-Go framework, then screenshots of Unusual Whales
+> alerts.
+>
+> **Scoring only. No execution.** You have no broker connection and must not
+> describe placing, cancelling or trailing any order. Skip every execution and
+> stop-placement section.
+>
+> Score each alert against the framework's tiers and checks using only what is
+> visible in the screenshot plus any market data you can actually retrieve.
+> **Mark every check you cannot verify as UNVERIFIED — do not estimate, infer
+> or fill it in from memory.** Give the tier, the verdict (🟢 GO / 🟡 CAUTION /
+> 🔴 NO-GO), and list the unverified checks separately so I can see what the
+> score is missing.
+>
+> If the alert does not fit any tier in this framework, say so instead of
+> forcing it into the closest one.
+
+---
+
+## 4. What a UW screenshot can and cannot support
+
+An alert card carries: ticker, strike, expiry, DTE, B/A %, % OTM, ask volume,
+total volume, open interest, average fill, total premium, and the rule name.
+
+**That is enough for:** tier classification, the flow-quality checks, the
+premium / ask-side / Vol/OI gates, and the liquidity read (OI, volume).
+
+**That is NOT in the screenshot:** RSI, VWAP, MACD, IV and IV rank, earnings
+date, market cap, bid-ask spread, dealer gamma. Several framework checks and
+gates depend on these. Expect a **partial score**, and make sure it is labelled
+partial — a 🟢 GO built on four verified checks and three guesses is worse than
+no score, because it looks the same as a real one.
+
+---
+
+## 5. Live state flags — check these before acting
+
+- **PUTs are paper-only.** `Puts_inMemory_GoNoGo_framework.md` states the first
+  10 PUT trades are logged as mock, with no real orders, until you explicitly
+  end the validation phase. This matters now: the UW put rule was repaired on
+  2026-12-10 after never having fired, so put alerts are about to arrive for
+  the first time. Decide deliberately whether the mock phase still stands.
+- **The ticker-history snapshot is stale.** §7a of
+  `GoNoGo_Framework_InMemory.md` was refreshed 2026-09-18 and the doc already
+  called itself stale on 2026-10-05. Treat those win rates as out of date;
+  refresh from Supabase before using them for sizing.
+- **The alert rules themselves changed on 2026-12-10.** Five of six were
+  edited. Current definitions and what moved:
+  `UW_agentic_claude/docs/UW_ALERT_FILTERS.md`.
+
+---
+
+## 6. Keeping this honest
+
+The frameworks, `UW_agentic_claude/uw_alerts/strategy.py` and the UW alert
+rules are three copies of the same thresholds. They drift. The general doc's
+tiers currently match `strategy.py` (Standard 14+/$500K/65%/1.5x, Take the
+Trade 14+/$1M/80%/3x, Scalp-5 watchlist NVDA NBIS META GOOGL AVGO PLTR) —
+check that is still true before trusting either.
+
+When you change a threshold, change it in all three or write down which one is
+authoritative.
