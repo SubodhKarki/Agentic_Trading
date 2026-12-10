@@ -45,7 +45,9 @@ of which chat, which AI, or which account is running it.
 
 **UW alert filter recommendations (added 10/5/2026, based on this week's no-go pattern):** these belong in the myFLOW filter config itself, not just this scoring doc — set them there to cut down on alerts that fail this framework before they're even sent:
 - **Open Interest MIN: 50-100.** Would have pre-filtered SPCX (OI 0), C (OI 25), NG (OI 0), ONT (OI 0) — four of the worst alerts this week.
-- **Days To Expiry MIN: ~5, MAX: ~90.** Kills the ORCL-style tier-gap (3 DTE) and both LEAPS alerts (NG/ONT at 400+ DTE). Short-dated flow is handled by the separate `0DTE - 0-7days` UW rule and scored with `0-7DTE_GoNoGo_Framework_InMemory.md`, not here.
+- **Days To Expiry MIN: 8, MAX: ~90.** Raised from ~5 to 8 on 2026-12-10 to match this framework's floor after Scalp-Flex and Scalp-5 Core were narrowed to 8-14 — at ~5 the alert delivered 5-7 DTE flow that no tier here can score. Also kills both LEAPS alerts (NG/ONT at 400+ DTE). Short-dated flow belongs to the separate `0DTE - 0-7days` UW rule and is scored with `0-7DTE_GoNoGo_Framework_InMemory.md`, not here.
+  - **Still open in the live rules as of 2026-12-10:** `SCALP-7to14DTE 5% only` and `Watch Swing bull Flow alerts` both carry MIN DTE **7**, one day below this floor, so a 7-DTE alert can still arrive here. Route those to the 0-7 doc (its Extended-Scale tier covers 6-7) until the rules are raised to 8.
+  - **Separate name/value drift worth fixing:** `SCALP-7to14DTE 5% only` actually stores MAX DTE **16**, not 14. The name understates its own range by two days.
 - **Market Cap MIN: ~$2B.** Screens out thin small-caps like NG (~$6.65/share, likely sub-$1B).
 - **No filter fixes the recurring #1 failure reason (missing catalyst)** — that stayed a manual Check #2/#5 judgment call on nearly every alert this week (KVYO, AGI, ORCL, PATH, RBLX, IOT, LITE, FRO, C, TSLA) and will keep being one; no UW field screens for "is there real news behind this."
 
@@ -68,8 +70,8 @@ with these.
 A **"0DTE Express"** tier (0-2 DTE, $500K/85%/5x) was removed from this table
 on 2026-12-10. It duplicated the 0-7 doc's range at different thresholds
 ($1M/80%/3x there), so the same alert scored differently depending on which
-document you happened to open. The alert config below (DTE MIN ~5) never fed
-it in any case.
+document you happened to open. The alert config never fed it in any case — it
+was DTE MIN ~5 at the time, and is now 8.
 
 **Scalp-Flex and Scalp-5 Core were narrowed to 8-14 on 2026-12-10.** They
 previously read 5-14 and 7-14, reaching into the 0-7 doc's territory at 5, 6
@@ -81,8 +83,9 @@ longer overlap anywhere.
 **Coverage after the change:** 0-7 DTE → the 0-7 doc. 8-14 → Scalp-5 Core or
 Scalp-Flex. 14+ → Standard or Take the Trade. No gap, no overlap.
 
-Note the alert config below still reads **DTE MIN ~5**, so 5-7 DTE alerts will
-keep arriving. They are no longer scorable here — route them to the 0-7 doc.
+The alert config below was raised to **DTE MIN 8** in the same change, so the
+alert and the tiers now agree. Two live UW rules still sit at MIN DTE 7 — see
+the note under that line.
 
 **A signal only fits ONE tier** — don't force a Scalp-5-DTE alert into Standard's 14+ floor, and don't let a UW-assigned tag ("Take the Trade") override what the actual numbers qualify for. Re-classify based on premium/ask/vol-oi/DTE yourself every time.
 

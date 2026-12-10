@@ -65,9 +65,16 @@ Both tiers were narrowed to **8-14**. The `strategy.py` comment citing the old
 | 8–14 | general doc — Scalp-5 Core or Scalp-Flex |
 | 14+ | general doc — Standard or Take the Trade |
 
-No gap, no overlap. **One caveat:** the general doc's alert config still reads
-DTE MIN ~5, so 5-7 DTE alerts keep arriving and must be routed to the 0-7 doc
-rather than scored where they land.
+No gap, no overlap. The general doc's documented alert floor was raised from
+~5 to **8** in the same change, so the alert config and the tiers agree.
+
+**Two live UW rules still sit one day below it.** `SCALP-7to14DTE 5% only` and
+`Watch Swing bull Flow alerts` both carry MIN DTE **7**, so a 7-DTE alert can
+still arrive. Route it to the 0-7 doc — its Extended-Scale tier covers 6-7 —
+until those rules are raised to 8. And `SCALP-7to14DTE 5% only` stores MAX DTE
+**16**, not the 14 its name claims; today's audit found the same kind of
+name-versus-value drift in its "5% only" label, so treat rule names here as
+labels, never as the stored config.
 
 ### 2b. The two PUT docs disagree on every threshold
 
