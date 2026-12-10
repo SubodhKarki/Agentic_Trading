@@ -19,6 +19,27 @@ before any real money moves on the PUT side. Do not place a real order on a
 PUT signal under this framework until the person explicitly says the
 validation phase is over and real execution is authorized.
 
+> **Status as of 2026-12-10: 0 of 10. The validation phase never started.**
+> Verified in Supabase — `mock_put_trades` 0 rows, `put_trades` 0 rows.
+> The reason is not caution or discipline. The UW alert rule that feeds this
+> framework (`PUTs TakeTrade 7-45DTE`) was **arithmetically unsatisfiable**
+> from its creation on 2026-09-15 until 2026-12-10: `MIN ASK %` was stored as
+> `70`, meaning 7000% at the ask. It never fired once, so no alert ever
+> reached this framework, so no mock trade was ever logged, so the validation
+> phase could never complete and real execution could never be authorized.
+> A closed loop, and nothing in the system reported it — a rule that never
+> fires looks exactly like a market with no qualifying setups.
+>
+> The ALHC 9/17/2026 entry in section 9 is a retroactive review of an alert
+> seen elsewhere, scored NO-GO. It is a documented pattern, not a logged mock
+> trade, and does not count toward the 10.
+>
+> Three fixes landed on 2026-12-10: `MIN ASK %` `70` → `0.7`, the sweep
+> exclusion removed, and `MIN VOLUME / OI RATIO` `3` → `1.5`. The rule has
+> therefore never run in its current form. Its zero hits are now a fact about
+> the past and say nothing about the thresholds. Details:
+> `UW_agentic_claude/docs/UW_ALERT_FILTERS.md`.
+
 Two things need to actually be available in this session:
 1. **Live market data access** — quotes, RSI/VWAP/MACD, earnings dates, IV
 2. **Live broker read access** (not execution, during the mock phase) — a
