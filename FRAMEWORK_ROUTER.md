@@ -145,6 +145,15 @@ no score, because it looks the same as a real one.
 
 ## 5. Live state flags — check these before acting
 
+- **This account is set up for a rising market.** Five of the six UW rules are
+  `CALLS ONLY`. The sixth is the only bearish rule, and as of 2026-12-10 it has
+  **never fired** — it was arithmetically unsatisfiable from the day it was
+  created until that morning. So every alert this account has ever produced has
+  been bullish, and there is no track record at all on the put side. Nothing
+  covers a flat or choppy market either: every rule buys premium. When a
+  screenshot arrives during a selloff, remember the bullish rules are
+  direction-blind — they have no market-regime gate and will happily fire into
+  a falling tape.
 - **PUTs are paper-only.** `Puts_inMemory_GoNoGo_framework.md` states the first
   10 PUT trades are logged as mock, with no real orders, until you explicitly
   end the validation phase. This matters now: the UW put rule was repaired on
