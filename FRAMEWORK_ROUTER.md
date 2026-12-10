@@ -31,17 +31,26 @@ UW rules map like this:
 | UW alert name | What it fires on | Paste |
 |---|---|---|
 | `CALL 0-7DTE $750K` | calls, 0–7 DTE | `0-7DTE_GoNoGo_Framework_InMemory.md` |
-| `TAKE THE TRADE (3+ green)` | calls, **0–5 DTE** | `0-7DTE_GoNoGo_Framework_InMemory.md` |
+| `TAKE THE TRADE (3+ green)` | calls, **5+ DTE, no ceiling** | `GoNoGo_Framework_InMemory.md` |
 | `SCALP-8to16DTE 5% only` | calls, 8–16 DTE | `GoNoGo_Framework_InMemory.md` |
 | `CALL 8-60DTE ITM swing` | calls, 8–60 DTE, ITM | `GoNoGo_Framework_InMemory.md` |
 | `myFLOW watch ALERT` | calls, 14–90 DTE | `GoNoGo_Framework_InMemory.md` |
 | `PUTs TakeTrade 7-45DTE` | puts, 7–45 DTE | `Puts_inMemory_GoNoGo_framework.md` |
 
-**`TAKE THE TRADE (3+ green)` is the trap in this table.** "Take the Trade" is
-the name of the *top tier in the general call framework*, so the name points
-at the wrong document. The rule stores `dte <= 5` with no floor, which puts
-every alert it produces in the 0–7 DTE framework instead. Go by the DTE in the
-screenshot.
+**Correction, 2026-12-10.** An earlier version of this table sent
+`TAKE THE TRADE (3+ green)` to the 0–7 DTE doc, on the grounds that it stored
+`dte <= 5`. It does not. It stores **`dte >= 5`** — a floor with no ceiling —
+and it is the owner's swing filter. It had been changed to `<= 5` in error
+earlier that day and was restored; the full account is under "The retracted
+trap 3" in `UW_agentic_claude/docs/UW_ALERT_FILTERS.md`.
+
+It is still the row to be careful with, for a different reason: it has **no
+upper DTE bound**, so a single alert from it can be anything from next week to
+a LEAP. One it produced on 2026-08-25 was 479 DTE. Check the expiry on the
+screenshot and pick the tier by the actual DTE — Standard or Take the Trade at
+14+, Scalp-5 Core or Scalp-Flex at 8–14 — rather than assuming the rule's name
+means the framework's Take-the-Trade tier. "TAKE THE TRADE (3+ green)" is
+**UW's own alert category**, not that tier.
 
 Two consequences of the rename done on 2026-12-10: alerts that arrived before
 that date carry the old names `0DTE - 0-7days` and `Watch Swing bull Flow
