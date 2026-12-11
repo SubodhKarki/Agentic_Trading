@@ -25,7 +25,7 @@ the same tier names for different numbers.
 ### 1a. The same rule, by the alert name you will actually see
 
 Route on the **direction and DTE in the screenshot**, not on the rule's name.
-Names in this account have been wrong before. As of 2026-12-10 the six live
+Names in this account have been wrong before. As of 2026-12-11 the seven live
 UW rules map like this:
 
 | UW alert name | What it fires on | Paste |
@@ -35,7 +35,18 @@ UW rules map like this:
 | `SCALP-8to16DTE 5% only` | calls, 8–16 DTE | `GoNoGo_Framework_InMemory.md` |
 | `CALL 8-60DTE ITM swing` | calls, 8–60 DTE, ITM | `GoNoGo_Framework_InMemory.md` |
 | `myFLOW watch ALERT` | calls, 14–90 DTE | `GoNoGo_Framework_InMemory.md` |
-| `PUTs TakeTrade 7-45DTE` | puts, 7–45 DTE | `Puts_inMemory_GoNoGo_framework.md` |
+| `PUTs TakeTrade 7-45DTE` | puts, 7–45 DTE, OTM ≤15%, $2B+ | `Puts_inMemory_GoNoGo_framework.md` |
+| `PUT 14-90DTE watch` | puts, 14–90 DTE | **nothing — do not score it** |
+
+**`PUT 14-90DTE watch` is a watch feed, added 2026-12-11.** It is the put
+counterpart to `myFLOW watch ALERT`, built so the owner can see what put
+notifications look like and monitor put flow, because `PUTs TakeTrade
+7-45DTE` has never fired. It has no market-cap floor and no moneyness band
+on purpose, so it will surface hedges and far-OTM long shots alongside real
+directional bets. **Do not paste a Go/No-Go framework for it and do not
+grade it.** If one of its alerts also clears `PUTs TakeTrade 7-45DTE`, the
+Discord card will name both rules — that, and only that, is the cue to score
+it against `Puts_inMemory_GoNoGo_framework.md`.
 
 **Correction, 2026-12-10.** An earlier version of this table sent
 `TAKE THE TRADE (3+ green)` to the 0–7 DTE doc, on the grounds that it stored
@@ -210,11 +221,17 @@ a live filter.
 
 ## 5. Live state flags — check these before acting
 
-- **This account is set up for a rising market.** Five of the six UW rules are
-  `CALLS ONLY`. The sixth is the only bearish rule, and as of 2026-12-10 it has
-  **never fired** — it was arithmetically unsatisfiable from the day it was
-  created until that morning. So every alert this account has ever produced has
-  been bullish, and there is no track record at all on the put side. Nothing
+- **This account is set up for a rising market.** Five of the seven UW rules
+  are `CALLS ONLY`. Both bearish rules are new to the tape: `PUTs TakeTrade
+  7-45DTE` has **never fired** — it was arithmetically unsatisfiable from the
+  day it was created until 2026-12-10 — and `PUT 14-90DTE watch` was only
+  created on 2026-12-11. So every alert this account has ever produced has
+  been bullish, and there is no track record at all on the put side.
+  The watch rule should start changing that: it is as loose as the call-side
+  watch rule, which carries 83 hits in the current window. **If it is still
+  silent after a week of normal trading, something is wrong with it** — that
+  is a far better early warning than the trade rule's silence ever was,
+  because this one has no gate strict enough to explain an empty feed. Nothing
   covers a flat or choppy market either: every rule buys premium. When a
   screenshot arrives during a selloff, remember the bullish rules are
   direction-blind — they have no market-regime gate and will happily fire into
