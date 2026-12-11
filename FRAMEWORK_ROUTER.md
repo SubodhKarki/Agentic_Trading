@@ -46,6 +46,15 @@ days were alerting below tier under a `TAKE` prefix. Both halves now sit at
 their own tier and both still route to the same document — read the DTE and
 pick the tier as always. Full reasoning in `UW_ALERT_FILTERS.md` §0c.
 
+**Every alert graded gets logged.** Since 2026-12-11 each grading is written
+to Supabase `alert_scores` — the rule, the numbers it was judged on, the tier,
+the verdict and the per-check colours — and linked to the resulting trade when
+it closes, which also backfills `trades.setup_type`. Read the payoff with
+`select * from alert_rule_performance order by net_pnl;`. **Log the NO-GOs
+too:** a rule whose skipped alerts would all have won is as important a finding
+as one whose taken alerts lose, and only the skips can show it. Schema, usage
+and a safe self-test: `UW_agentic_claude/journal/2026-12-11_alert_scoring_log.sql`.
+
 **The prefix is about the rule, never about the alert.** A `WATCH` rule can
 carry a $2M print that grades out; a `TAKE` rule can carry a weak one. Still
 route on the direction and DTE you see in the screenshot, and still check the
