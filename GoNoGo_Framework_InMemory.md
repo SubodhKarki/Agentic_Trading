@@ -45,9 +45,9 @@ of which chat, which AI, or which account is running it.
 
 **UW alert filter recommendations (added 10/5/2026, based on this week's no-go pattern):** these belong in the myFLOW filter config itself, not just this scoring doc — set them there to cut down on alerts that fail this framework before they're even sent:
 - **Open Interest MIN: 50-100.** Would have pre-filtered SPCX (OI 0), C (OI 25), NG (OI 0), ONT (OI 0) — four of the worst alerts this week.
-- **Days To Expiry MIN: 8, MAX: ~90.** Raised from ~5 to 8 on 2026-12-10 to match this framework's floor after Scalp-Flex and Scalp-5 Core were narrowed to 8-14 — at ~5 the alert delivered 5-7 DTE flow that no tier here can score. Also kills both LEAPS alerts (NG/ONT at 400+ DTE). Short-dated flow belongs to the separate `CALL 0-7DTE $750K` UW rule and is scored with `0-7DTE_GoNoGo_Framework_InMemory.md`, not here.
-  - **Closed 2026-12-10:** `SCALP-8to16DTE 5% only` and `CALL 8-60DTE ITM swing` both carried MIN DTE 7, one day below this floor. Both were raised to **8** in the UW account and verified stored, so no alert can now reach this framework below its lowest tier.
-  - **Name/value drift, fixed 2026-12-10:** that rule was called `SCALP-7to14DTE 5% only` while storing DTE 8-16; it is now `SCALP-8to16DTE 5% only`. Its config did not change. Older logs carry the old name.
+- **Days To Expiry MIN: 8, MAX: ~90.** Raised from ~5 to 8 on 2026-12-10 to match this framework's floor after Scalp-Flex and Scalp-5 Core were narrowed to 8-14 — at ~5 the alert delivered 5-7 DTE flow that no tier here can score. Also kills both LEAPS alerts (NG/ONT at 400+ DTE). Short-dated flow belongs to the separate `TAKE CALL 0-7DTE $750K` UW rule and is scored with `0-7DTE_GoNoGo_Framework_InMemory.md`, not here.
+  - **Closed 2026-12-10:** `WATCH CALL 8-16DTE SCALP 5%` and `WATCH CALL 8-60DTE ITM` both carried MIN DTE 7, one day below this floor. Both were raised to **8** in the UW account and verified stored, so no alert can now reach this framework below its lowest tier.
+  - **Name/value drift, fixed 2026-12-10:** that rule was called `SCALP-7to14DTE 5% only` while storing DTE 8-16; it is now `WATCH CALL 8-16DTE SCALP 5%`. Its config did not change. Older logs carry the old name.
 - **Market Cap MIN: ~$2B.** Screens out thin small-caps like NG (~$6.65/share, likely sub-$1B).
 - **No filter fixes the recurring #1 failure reason (missing catalyst)** — that stayed a manual Check #2/#5 judgment call on nearly every alert this week (KVYO, AGI, ORCL, PATH, RBLX, IOT, LITE, FRO, C, TSLA) and will keep being one; no UW field screens for "is there real news behind this."
 
@@ -91,7 +91,7 @@ the note under that line.
 
 **Known alert header/category types (updated 10/5/2026)** — the banner at the top of each alert card is informational, not a verdict:
 - "REPEATED HITS" / "REPEATED HITS ASCENDING FILL" / "REPEATED HITS DESCENDING FILL" — the normal flow signal this framework scores. Ascending = each successive print filled higher (chasing strength); descending = each filled lower (buying a pullback) — descending is generally the healthier of the two, not a red flag by itself.
-- "TAKE THE TRADE (3+ green)" — the alert source's own pre-filter, meaning 3+ independent flow prints already agreed before this one fired. Useful context, but still re-verify the actual numbers yourself — it's not a free pass past the tiers.
+- "TAKE CALL 5+DTE (3+ green)" — the alert source's own pre-filter, meaning 3+ independent flow prints already agreed before this one fired. Useful context, but still re-verify the actual numbers yourself — it's not a free pass past the tiers.
 - "FLOOR TRADE LARGE CAP" — don't trust the "large cap" label at face value (FRO carried this tag at a ~$5B market cap). Check real market cap yourself.
 - "LOW HISTORIC VOLUME FLOOR" — seen twice (NG, ONT), both with 100% Multi% and 400+ DTE. This appears to be flagging a technical volume/price floor on the underlying, not aggressive directional options buying. **Treat this category as out-of-scope for this framework — hard NO-GO — until there's a reason to build separate rules for it.**
 

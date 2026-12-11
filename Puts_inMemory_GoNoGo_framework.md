@@ -22,7 +22,7 @@ validation phase is over and real execution is authorized.
 > **Status as of 2026-12-10: 0 of 3. The validation phase never started.**
 > Verified in Supabase — `mock_put_trades` 0 rows, `put_trades` 0 rows.
 > The reason is not caution or discipline. The UW alert rule that feeds this
-> framework (`PUTs TakeTrade 7-45DTE`) was **arithmetically unsatisfiable**
+> framework (`TAKE PUT 7-45DTE`) was **arithmetically unsatisfiable**
 > from its creation on 2026-09-15 until 2026-12-10: `MIN ASK %` was stored as
 > `70`, meaning 7000% at the ask. It never fired once, so no alert ever
 > reached this framework, so no mock trade was ever logged, so the validation
@@ -184,7 +184,7 @@ capture-and-aggregate fix, not a lowered conviction threshold.
 subsection predates it. Until today this framework said nothing about the
 size of the underlying or how far out of the money the contract sits — it
 graded flow quality only. The live alert therefore had no gate on either,
-while the call-side `TAKE THE TRADE` has had both since it was built. The
+while the call-side `TAKE CALL 5+DTE` has had both since it was built. The
 owner closed the gap deliberately, by mirroring the call rule:
 
 | Gate | Value | Source |

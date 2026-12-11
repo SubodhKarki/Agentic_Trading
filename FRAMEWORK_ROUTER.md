@@ -24,32 +24,57 @@ the same tier names for different numbers.
 
 ### 1a. The same rule, by the alert name you will actually see
 
-Route on the **direction and DTE in the screenshot**, not on the rule's name.
-Names in this account have been wrong before. As of 2026-12-11 the seven live
-UW rules map like this:
+**All seven rules were renamed on 2026-12-11** to carry a `WATCH` or `TAKE`
+prefix, because four of the old names said nothing about whether clearing the
+rule meant anything. Only the names changed — every threshold on every rule
+was re-read after the rename and is unchanged.
+
+**What the two prefixes mean:**
+
+- **`TAKE …`** — the rule's own thresholds are set at or near a tradeable
+  grade, so an alert clearing it is a candidate. Still score it; the prefix
+  says it is worth scoring, not that it passed.
+- **`WATCH …`** — the rule's thresholds sit *below* every tier in its
+  framework, so clearing it means only "this flow exists". Never act on one
+  of these because it fired. If an individual alert's own numbers happen to
+  reach a tier, score it on those numbers — the rule did not vouch for it.
+
+**The prefix is about the rule, never about the alert.** A `WATCH` rule can
+carry a $2M print that grades out; a `TAKE` rule can carry a weak one. Still
+route on the direction and DTE you see in the screenshot, and still check the
+numbers yourself — names in this account have been wrong before.
+
+As of 2026-12-11 the seven live UW rules map like this:
 
 | UW alert name | What it fires on | Paste |
 |---|---|---|
-| `CALL 0-7DTE $750K` | calls, 0–7 DTE | `0-7DTE_GoNoGo_Framework_InMemory.md` |
-| `TAKE THE TRADE (3+ green)` | calls, **5+ DTE, no ceiling** | `GoNoGo_Framework_InMemory.md` |
-| `SCALP-8to16DTE 5% only` | calls, 8–16 DTE | `GoNoGo_Framework_InMemory.md` |
-| `CALL 8-60DTE ITM swing` | calls, 8–60 DTE, ITM | `GoNoGo_Framework_InMemory.md` |
-| `myFLOW watch ALERT` | calls, 14–90 DTE | `GoNoGo_Framework_InMemory.md` |
-| `PUTs TakeTrade 7-45DTE` | puts, 7–45 DTE, OTM ≤15%, $2B+ | `Puts_inMemory_GoNoGo_framework.md` |
-| `PUT 14-90DTE watch` | puts, 14–90 DTE | **nothing — do not score it** |
+| `TAKE CALL 0-7DTE $750K` | calls, 0–7 DTE | `0-7DTE_GoNoGo_Framework_InMemory.md` |
+| `TAKE CALL 5+DTE (3+ green)` | calls, **5+ DTE, no ceiling** | `GoNoGo_Framework_InMemory.md` |
+| `WATCH CALL 8-16DTE SCALP 5%` | calls, 8–16 DTE | `GoNoGo_Framework_InMemory.md` |
+| `WATCH CALL 8-60DTE ITM` | calls, 8–60 DTE, ITM | `GoNoGo_Framework_InMemory.md` |
+| `WATCH CALL 14-90DTE myFLOW` | calls, 14–90 DTE | `GoNoGo_Framework_InMemory.md` |
+| `TAKE PUT 7-45DTE` | puts, 7–45 DTE, OTM ≤15%, $2B+ | `Puts_inMemory_GoNoGo_framework.md` |
+| `WATCH PUT 14-90DTE` | puts, 14–90 DTE | **nothing — do not score it** |
 
-**`PUT 14-90DTE watch` is a watch feed, added 2026-12-11.** It is the put
-counterpart to `myFLOW watch ALERT`, built so the owner can see what put
-notifications look like and monitor put flow, because `PUTs TakeTrade
-7-45DTE` has never fired. It has no market-cap floor and no moneyness band
+**Why `WATCH PUT 14-90DTE` is the one rule with no framework at all**, where
+the other three `WATCH` rules still get graded against the call doc: the put
+side has exactly one tier, and it runs 7–45 DTE. This rule runs 14–90, so
+beyond 45 DTE there is no tier to grade against even in principle. Inside the
+14–45 overlap an alert can be scored on its own numbers, but only if it also
+clears `TAKE PUT 7-45DTE` — and then the Discord card names both rules, which
+is the cue.
+
+**`WATCH PUT 14-90DTE` is a watch feed, added 2026-12-11.** It is the put
+counterpart to `WATCH CALL 14-90DTE myFLOW`, built so the owner can see what put
+notifications look like and monitor put flow, because `TAKE PUT 7-45DTE` has never fired. It has no market-cap floor and no moneyness band
 on purpose, so it will surface hedges and far-OTM long shots alongside real
 directional bets. **Do not paste a Go/No-Go framework for it and do not
-grade it.** If one of its alerts also clears `PUTs TakeTrade 7-45DTE`, the
+grade it.** If one of its alerts also clears `TAKE PUT 7-45DTE`, the
 Discord card will name both rules — that, and only that, is the cue to score
 it against `Puts_inMemory_GoNoGo_framework.md`.
 
 **Correction, 2026-12-10.** An earlier version of this table sent
-`TAKE THE TRADE (3+ green)` to the 0–7 DTE doc, on the grounds that it stored
+`TAKE CALL 5+DTE (3+ green)` to the 0–7 DTE doc, on the grounds that it stored
 `dte <= 5`. It does not. It stores **`dte >= 5`** — a floor with no ceiling —
 and it is the owner's swing filter. It had been changed to `<= 5` in error
 earlier that day and was restored; the full account is under "The retracted
@@ -63,7 +88,7 @@ awaiting a fix, and it should not be aligned with the ceilings on the other
 rules. Check the expiry on the
 screenshot and pick the tier by the actual DTE — Standard or Take the Trade at
 14+, Scalp-5 Core or Scalp-Flex at 8–14 — rather than assuming the rule's name
-means the framework's Take-the-Trade tier. "TAKE THE TRADE (3+ green)" is
+means the framework's Take-the-Trade tier. "TAKE CALL 5+DTE (3+ green)" is
 **UW's own alert category**, not that tier.
 
 Two consequences of the rename done on 2026-12-10: alerts that arrived before
@@ -116,13 +141,13 @@ Both tiers were narrowed to **8-14**. The `strategy.py` comment citing the old
 No gap, no overlap. The general doc's documented alert floor was raised from
 ~5 to **8** in the same change, so the alert config and the tiers agree.
 
-**The live rules were brought into line the same day.** `SCALP-8to16DTE 5% only`
-and `CALL 8-60DTE ITM swing` both carried MIN DTE 7; both are now **8**,
+**The live rules were brought into line the same day.** `WATCH CALL 8-16DTE SCALP 5%`
+and `WATCH CALL 8-60DTE ITM` both carried MIN DTE 7; both are now **8**,
 verified in the stored config. The boundary holds in the account, not just on
 paper.
 
 That rule was also **renamed** the same day, from `SCALP-7to14DTE 5% only` to
-`SCALP-8to16DTE 5% only`, so its name finally matches what it stores — and its
+`WATCH CALL 8-16DTE SCALP 5%`, so its name finally matches what it stores — and its
 "5% only" label, which was holding 500%, is true as well. Both were wrong for
 six months. Rule names in this account are labels: read the stored values.
 
@@ -140,7 +165,7 @@ The operational doc is materially stricter. **Use `Puts_inMemory`** — it is th
 one written to be held in session, and it carries the aggregation rule, the
 circuit breaker and the exit ladder.
 
-For context, the live UW alert rule `PUTs TakeTrade 7-45DTE` fires at **70%**
+For context, the live UW alert rule `TAKE PUT 7-45DTE` fires at **70%**
 ask-side with Vol/OI 3 and OI 50. That sits between the two docs, and that is
 fine by design: the alert is the *watch* trigger, the framework is the *trade*
 grade. A fired alert is not a qualifying setup.
@@ -222,9 +247,8 @@ a live filter.
 ## 5. Live state flags — check these before acting
 
 - **This account is set up for a rising market.** Five of the seven UW rules
-  are `CALLS ONLY`. Both bearish rules are new to the tape: `PUTs TakeTrade
-  7-45DTE` has **never fired** — it was arithmetically unsatisfiable from the
-  day it was created until 2026-12-10 — and `PUT 14-90DTE watch` was only
+  are `CALLS ONLY`. Both bearish rules are new to the tape: `TAKE PUT 7-45DTE` has **never fired** — it was arithmetically unsatisfiable from the
+  day it was created until 2026-12-10 — and `WATCH PUT 14-90DTE` was only
   created on 2026-12-11. So every alert this account has ever produced has
   been bullish, and there is no track record at all on the put side.
   The watch rule should start changing that: it is as loose as the call-side
