@@ -195,6 +195,13 @@ live put rule, loosening it. Reversed 2026-12-11.**
 | Vol/OI | **3x+** | 1.5x+ |
 | Premium | $500K watch / **$900K+ deduped** for grade | $500K |
 
+**The two premium figures are not alternatives.** $500K is the *alert's*
+single-print floor, set low on purpose to catch fragmented orders; $900K is
+the *scorecard's* deduplicated cumulative bar, applied by hand after summing
+them (section 1c of the operational doc). The live rule holds $500K and must
+keep it — raising it would hide the fragments the aggregation step needs.
+When a put alert arrives, add up the same-ticker prints before grading it.
+
 When quoting a threshold, open the file and read the line. Do not quote a
 playbook from memory of what it says — that is how the wrong number got into
 a live filter.
