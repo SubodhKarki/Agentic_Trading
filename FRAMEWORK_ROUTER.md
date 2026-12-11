@@ -39,16 +39,24 @@ was re-read after the rename and is unchanged.
   of these because it fired. If an individual alert's own numbers happen to
   reach a tier, score it on those numbers — the rule did not vouch for it.
 
+**The 0–7 DTE rule was split in two on 2026-12-11**, because that framework
+changes tier inside the range: 0–2 DTE needs $1M and 80%, 3–7 needs $750K
+and 75%. One rule at $750K/75% could not be right for both, so the front two
+days were alerting below tier under a `TAKE` prefix. Both halves now sit at
+their own tier and both still route to the same document — read the DTE and
+pick the tier as always. Full reasoning in `UW_ALERT_FILTERS.md` §0c.
+
 **The prefix is about the rule, never about the alert.** A `WATCH` rule can
 carry a $2M print that grades out; a `TAKE` rule can carry a weak one. Still
 route on the direction and DTE you see in the screenshot, and still check the
 numbers yourself — names in this account have been wrong before.
 
-As of 2026-12-11 the seven live UW rules map like this:
+As of 2026-12-11 the eight live UW rules map like this:
 
 | UW alert name | What it fires on | Paste |
 |---|---|---|
-| `TAKE CALL 0-7DTE $750K` | calls, 0–7 DTE | `0-7DTE_GoNoGo_Framework_InMemory.md` |
+| `TAKE CALL 0-2DTE $1M` | calls, 0–2 DTE | `0-7DTE_GoNoGo_Framework_InMemory.md` |
+| `TAKE CALL 3-7DTE $750K` | calls, 3–7 DTE | `0-7DTE_GoNoGo_Framework_InMemory.md` |
 | `TAKE CALL 5+DTE (3+ green)` | calls, **5+ DTE, no ceiling** | `GoNoGo_Framework_InMemory.md` |
 | `WATCH CALL 8-16DTE SCALP 5%` | calls, 8–16 DTE | `GoNoGo_Framework_InMemory.md` |
 | `WATCH CALL 8-60DTE ITM` | calls, 8–60 DTE, ITM | `GoNoGo_Framework_InMemory.md` |
@@ -246,7 +254,7 @@ a live filter.
 
 ## 5. Live state flags — check these before acting
 
-- **This account is set up for a rising market.** Five of the seven UW rules
+- **This account is set up for a rising market.** Six of the eight UW rules
   are `CALLS ONLY`. Both bearish rules are new to the tape: `TAKE PUT 7-45DTE` has **never fired** — it was arithmetically unsatisfiable from the
   day it was created until 2026-12-10 — and `WATCH PUT 14-90DTE` was only
   created on 2026-12-11. So every alert this account has ever produced has
