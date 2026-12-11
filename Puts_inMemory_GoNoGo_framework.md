@@ -178,6 +178,53 @@ A lone $500K-$899K print with no other nearby same-ticker flow stays below
 the bar — CAUTION or lower, not a GO under this tier. This is a
 capture-and-aggregate fix, not a lowered conviction threshold.
 
+### 1d. Underlying Quality & Moneyness (added 2026-12-11)
+
+**New policy, set by the owner on 2026-12-11.** Everything above this
+subsection predates it. Until today this framework said nothing about the
+size of the underlying or how far out of the money the contract sits — it
+graded flow quality only. The live alert therefore had no gate on either,
+while the call-side `TAKE THE TRADE` has had both since it was built. The
+owner closed the gap deliberately, by mirroring the call rule:
+
+| Gate | Value | Source |
+|---|---|---|
+| Minimum market cap | **$2B** | the call rule's figure, adopted as-is |
+| Moneyness | **OTM only, at most 15% OTM** | the call rule's 0-15% OTM band |
+
+**What each one is for.**
+
+- **The $2B floor** keeps the tier on underlyings deep enough that a single
+  print is flow rather than the whole book. It is not a judgement that small
+  caps fall less — they often fall harder — but that their option chains are
+  thin enough for Vol/OI and ask-side percentage, the two metrics this
+  framework leans on hardest, to be read off very little real interest.
+- **The 0-15% OTM band** is the one that changes scoring most. Without it a
+  deep-ITM protective put and a far-OTM lottery ticket cleared exactly the
+  same bar, and they are not the same trade: the first is a hedge being put
+  on by someone who owns the stock, the second is a cheap long shot that
+  needs a violent move to pay. Neither is the directional conviction this
+  tier is trying to find. The band keeps the tier on contracts near enough
+  the money to be a real bet on direction.
+
+**Both are alert-layer gates** — UW enforces them before anything reaches
+you, so they need no step in the scorecard. Unlike the $900K figure in §1c,
+there is nothing here for you to compute by hand.
+
+**One thing is NOT settled: how UW signs `% OTM` for a put.** The gate is
+implemented as the `IS OTM` flag plus a 15% ceiling, rather than the call
+rule's numeric `diff >= 0` floor, precisely because no put alert has ever
+fired on this account and so the sign has never been observed. The flag is
+direction-aware by definition; the percentage is used only as a ceiling,
+where a wrong sign would loosen the rule instead of silencing it. The
+reasoning is in `UW_agentic_claude/docs/UW_ALERT_FILTERS.md` under this
+rule. **When the first put alert fires, check whether its strike is below
+spot and what `% OTM` it carries, and record the answer there.**
+
+**This changes what counts as a scoreable alert, not how one is scored.** The
+Five Checks, the tier table and the sizing ladder are untouched. The mock
+bar stays at 3 trades.
+
 ## 2. Order Execution Discipline — mandatory pre-check even in mock mode
 
 Running this checklist in mock mode matters — it's what makes the mock
