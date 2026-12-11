@@ -180,6 +180,27 @@ no score, because it looks the same as a real one.
 
 ---
 
+## 4a. The two put documents disagree — use the operational one
+
+`Puts_inMemory_GoNoGo_framework.md` (operational) and
+`PUT_Options_Flow_Go_NoGo_Framework_7-45_DTE.md` (reference spec) specify
+different numbers for the same thing. Section 1 already says to paste the
+operational one. **Section 2b's conflict is not academic: on 2026-12-10 the
+spec's 1.5x was read, attributed to the operational doc, and applied to the
+live put rule, loosening it. Reversed 2026-12-11.**
+
+| | Operational (use this) | Spec (reference only) |
+|---|---|---|
+| Ask side | **80%+** | 65%+ |
+| Vol/OI | **3x+** | 1.5x+ |
+| Premium | $500K watch / **$900K+ deduped** for grade | $500K |
+
+When quoting a threshold, open the file and read the line. Do not quote a
+playbook from memory of what it says — that is how the wrong number got into
+a live filter.
+
+---
+
 ## 5. Live state flags — check these before acting
 
 - **This account is set up for a rising market.** Five of the six UW rules are
