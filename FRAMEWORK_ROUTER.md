@@ -247,6 +247,104 @@ Paste this above the framework:
 
 ---
 
+## 3a. The live session — added 2026-12-11
+
+The owner's preferred workflow, and an upgrade on §3 rather than a replacement:
+he is at the MacBook Air, logged into unusualwhales.com in Claude's browser
+pane; Claude reads the live alert feed instead of a pasted screenshot; they
+score together; **he places any order himself from the Claude app on his
+phone.**
+
+**Everything in §3's preamble still binds.** Scoring only. No execution. Claude
+does not place, preview, stage, cancel or modify an order in any account, at
+any size, with any confidence — session rule, not a broker limit. The phone is
+the only thing that touches an order.
+
+### What gets better than a screenshot
+
+§4 lists what an alert card does not carry: RSI, VWAP, MACD, IV and IV rank,
+earnings date, market cap, bid-ask spread. In a live session **most of those
+are retrievable**, so the partial-score problem §4 warns about largely goes
+away:
+
+| §4 says missing | Live session source |
+|---|---|
+| Bid-ask spread, IV, greeks | Robinhood MCP `get_option_quotes` |
+| Earnings date | Robinhood `get_earnings_calendar` |
+| Market cap, fundamentals | Alpha Vantage `COMPANY_OVERVIEW` |
+| RSI / VWAP / MACD | Alpha Vantage `RSI`, `VWAP`, `MACD` |
+| Full filter detail | The rule's own Edit view |
+
+**The UNVERIFIED discipline does not relax.** Anything not actually retrieved
+is still marked UNVERIFIED and listed separately. A 🟢 GO built on four
+verified checks and three guesses looks exactly like a real one, which is why
+§4 calls it worse than no score at all.
+
+### A GO is not a recommendation
+
+This is the line that matters most, and it is easy to blur in a live chat.
+Claude scores **the owner's own written criteria** and reports what they
+produce. 🟢 GO means *his* checklist passed, not that Claude thinks the trade
+is good. Claude is not a licensed advisor and gives no investment advice: no
+"this looks strong", no position-sizing opinion, no view on whether to take a
+trade the framework passed or skip one it failed. The verdict is arithmetic
+against his rulebook; the decision is entirely his.
+
+Exits work the same way: his documented stops are −15 / −20 / −25%, and saying
+where a position sits against them is mechanical, not advice.
+
+### Where the Terms of Service line falls
+
+The ban recorded on 2026-12-11 is on `BrowserSource` and
+`com.unusualwhales.alerts` — an **unattended daemon** polling
+`phx.unusualwhales.com/api/user-alerts/alerts`, the site's own internal bell
+endpoint, on a schedule, with a DOM-scraping fallback. That is plainly what
+ToS 4(D) targets: a parallel data pipeline standing in for the API they sell.
+
+A live session differs on both axes that matter: it is **attended and
+session-bound** rather than scheduled and unattended, and it reads **the
+rendered pages the owner is looking at** rather than calling internal
+endpoints. It is the owner using his own account with assistance, at human
+pace. **This is a judgement about where the line falls, not a permission UW
+has granted** — their text says "automated systems or software", and nobody
+has asked them. Treat it as defensible, not as cleared.
+
+**These push it back over the line. Do not do them:**
+
+- running it unattended, or on any timer or schedule
+- calling `phx.unusualwhales.com` or any internal endpoint directly
+- extracting their flow data in bulk, or storing their dataset anywhere
+- leaving it polling for hours rather than working a session and stopping
+
+**The clean answer is still the API** — $99/mo Options Starter, 7-day trial on
+the monthly tier. If this becomes the daily workflow, that removes the question
+instead of reasoning about it.
+
+### What the session may write, on a dev machine
+
+The Air is a dev machine: no launchd agents, no order scripts, nothing that
+logs into a broker with credentials, no live Discord webhook, no backfill
+(`docs/MACHINES.md`). Reading the Robinhood **MCP connector** is not "a script
+logging into a broker" — it is OAuth at the account level, read-only on the
+main account, and Claude places no orders from it regardless.
+
+`alert_scores` is **not** classed as a ledger table anywhere in this tree, and
+an interactive session is not a daemon, so there is no double-write hazard of
+the kind `MACHINES.md` guards against. Logging scores from a live session is
+fine. Live trade ledgers remain off-limits from the Air.
+
+### Run it as a logging loop until the account is funded
+
+As of 2026-12-11 buying power is about $13, and roughly $119 even after the
+CRWV call is sold — §6 of `UW_agentic_claude/PENDING.md` shows there is no
+position size that works at that level. **That does not make these sessions
+premature; it makes them the right thing to be doing.** Score, record the
+verdict and the reasoning in `alert_scores`, record the NO-GOs too, and let the
+sample build. An account whose alerts have never once been tied to an outcome
+needs exactly this, and it needs it whether or not there is money to trade.
+
+---
+
 ## 4. What a UW screenshot can and cannot support
 
 An alert card carries: ticker, strike, expiry, DTE, B/A %, % OTM, ask volume,
