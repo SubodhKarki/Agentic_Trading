@@ -60,7 +60,25 @@ carry a $2M print that grades out; a `TAKE` rule can carry a weak one. Still
 route on the direction and DTE you see in the screenshot, and still check the
 numbers yourself — names in this account have been wrong before.
 
-As of 2026-12-11 the eight live UW rules map like this:
+**A third prefix exists since 2026-12-11: `EXIT`. Do NOT route it here.** An
+`EXIT` alert fires on a contract the owner ALREADY HOLDS — it is not an entry
+candidate, and running it through a Go/No-Go framework is a category error that
+would read as advice to buy more of a losing position. There is exactly one so
+far (`EXIT CRWV 85C 2027-03-19`, a Contract alert on `from_high <= -0.25`), and
+the right response to one is the owner's own stop discipline, not a scorecard.
+The only numbers worth stating back are the position's: entry, mark, percent
+off, and what his own −15 / −20 / −25% rule says. Nothing in this router
+applies. Definition: `UW_agentic_claude/docs/UW_ALERT_FILTERS.md` §1.
+
+Also note `WATCH PUT 14-90DTE (calibrating)` carries its suffix for a reason:
+its thresholds were loosened on 2026-12-11 to find out whether put flow exists
+at all at this account's size gates, and they are explicitly NOT validated.
+Grade what it sends, but treat a `GO` from it as provisional and do not let it
+promote a put to a trade on its own — `TAKE PUT 7-45DTE` remains the only put
+trade trigger, and it has still never fired.
+
+As of 2026-12-11 the nine live UW rules map like this (eight entry rules below,
+plus the `EXIT` rule above, which this table deliberately omits):
 
 | UW alert name | What it fires on | Paste |
 |---|---|---|
