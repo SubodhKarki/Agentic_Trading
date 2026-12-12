@@ -111,6 +111,52 @@ on the verdict AND on each checklist item.
   gains; **wash sales apply across all accounts incl. the IRA and options on the same ticker**
   (e.g. S3 sells AMD at a loss, then AMD calls bought within 30 days → loss disallowed).
 
+## How this tree reaches Robinhood (checked 2026-12-11)
+
+Two paths, and they are NOT in the same position. Checked the same day as the
+Unusual Whales finding (`UW_agentic_claude/CLAUDE.md`, "Never automate the
+website"), because the obvious next question was whether the broker side had the
+same problem. **It does not.**
+
+**1. The Robinhood MCP — official, and the journal sync runs on it.** 🟢
+Robinhood's own product, documented on their support page "Onboarding an
+external agent": endpoint `agent.robinhood.com/mcp/trading`, OAuth, Claude a
+listed client alongside ChatGPT, Codex, Cursor and Grok. Their stated scope is
+read access to every account but trading only in the Agentic account — exactly
+what the connector reports: `agentic_allowed: true` on ••••9209 ("MCP"),
+`false` on ••••8009. The vendor built the permission model, which is the opposite
+of scraping. The Robinhood Trade Journal Sync task reads `get_pnl_trade_history`
+here and needs no change.
+
+**2. `robin_stocks` — amber, not red, and unresolved.** 🟡
+A reverse-engineered client for Robinhood's PRIVATE API, used in
+`autonomous_Stock/scripts/s3_place_orders.py:182` (the script that places real
+S3 orders), `UW_agentic_claude/trading/automation/robinhood_direct.py` and the
+status service.
+
+What was actually read, so nobody repeats the search:
+
+- **Customer Agreement** (Robinhood Financial LLC & Robinhood Securities LLC,
+  revised 2020-06-22, `cdn.robinhood.com/assets/robinhood/legal/Customer%20Agreement.pdf`).
+  Its API clause is **section 33**, and it is NOT a prohibition — it is consent
+  and risk allocation covering third parties Robinhood itself licenses ("API
+  Licensees"): who is liable, how data flows, that Robinhood endorses nothing.
+- **User Account Agreement** and **Terms & Conditions** PDFs: no API clause, and
+  no robot / spider / automated-access clause of any kind.
+
+Widely repeated online is that "Section 29" bars API use without Robinhood's
+"express written consent". **That is wrong** — no such wording is in the
+agreement and the API section is 33. Do not cite it; it was checked.
+
+So no rule was found that `robin_stocks` breaks. That is **not** the same as
+permission: there may be a developer or market-data agreement not read here, and
+the Customer Agreement lets Robinhood, at its sole discretion and without prior
+notice, restrict access to the App or Website and the ability to trade, refuse
+or decline transactions, or close the account. Treat it as a live risk the owner
+has to accept rather than a settled question, and do not expand its use. Most of
+what those scripts READ is now available over the MCP, which is the cheap way to
+shrink the exposure if he ever wants to.
+
 ## Hard rules for Claude
 
 1. **Claude never places, previews, stages, cancels or modifies stock orders for S3**, even with the
@@ -148,7 +194,7 @@ on the verdict AND on each checklist item.
 | S3 Top 20 — monthly picks (paper + live $250 ticket) | trig_01PjHvF9websBbM51BgMvaqo | Last NYSE trading day, 3:15pm CT + retries to ~9:15pm CT. Tied to the MacBook Air until re-linked to the Pro. |
 | S3 Top 20 — monthly paper fill | trig_01FvJ84hkrueD8WH6PVyRmYC | Days 2-9, ~6am/~8pm CT |
 | Missed-run catch-up watchdog (all scheduled tasks) | trig_015Dt5P6PpfMEWeeKxqN1KbN | Cloud-only, every 2h 7am-9pm CT. A missed run (Mac offline) switches a task OFF (`suspension_reason: device_absent`). Watchdog tries to re-enable + fire; unattended runs are usually blocked from that, so it posts "ACTION NEEDED: <task>" → user says "re-enable and run <task>" in a chat. Leaves user-disabled tasks alone. |
-| Robinhood Trade Journal Sync | trig_01W3YeaJr8yV3spbYjpSLMUd | Weekdays **3:30pm CT** → Supabase `trades`. Audited and repaired 2026-12-11: the cron had no `CRON_TZ`, so it was really 20:30 UTC = **2:30pm CT in winter, half an hour before the close** (3:30pm only during CDT). Now `CRON_TZ=America/Chicago 30 15 * * 1-5`. Window widened `week`→`month` (a >7-day suspension used to lose those trades for good; the existing dedupe makes overlap free), dedupe now tolerates the API's rounding, `return_pct` is pinned to a fraction, and an empty pull reports the journal's last close and its age instead of a bare "nothing new". **It was never dead** — it ran every weekday; the account simply had no closed option trade after 2026-09-23, confirmed by reconciling all 88 Robinhood option trades against the journal (zero missing). |
+| Robinhood Trade Journal Sync | trig_01W3YeaJr8yV3spbYjpSLMUd | Weekdays **3:30pm CT** → Supabase `trades`. Audited and repaired 2026-12-11: the cron had no `CRON_TZ`, so it was really 20:30 UTC = **2:30pm CT in winter, half an hour before the close** (3:30pm only during CDT). Now `CRON_TZ=America/Chicago 30 15 * * 1-5`. Window widened `week`→`month` (a >7-day suspension used to lose those trades for good; the existing dedupe makes overlap free), dedupe now tolerates the API's rounding, `return_pct` is pinned to a fraction, and an empty pull reports the journal's last close and its age instead of a bare "nothing new". **It was never dead** — it ran every weekday; the account simply had no closed option trade after 2026-09-23, confirmed by reconciling all 88 Robinhood option trades against the journal (zero missing). **Runs on Robinhood's official MCP**, so it is unaffected by the 2026-12-11 Unusual Whales ToS finding — see "How this tree reaches Robinhood" above. |
 | Supabase keep-alive ping | trig_01REnSWVHo13wMZBridLwaSv | every 3 days |
 | ma200 daily fetch + reconcile | trig_01WbmahrEWKz2Hjg2mrnx5U4 | ma200 is paused (`PAUSE_MA200`); candidate to disable |
 | Momentum Top 3 — monthly picks | trig_01CzvVot9ykbuWLmNXRYJpZR | **NOT cancelled — this row said so until 2026-11-08 and was a month stale.** Re-enabled 2026-10-06 as a notification-only paper signal (user decision, logged in `momentum_top3_forward_test.md`). Fires after the close on the LAST trading day of the month. **It does the real work:** refreshes the universe + bars via the Robinhood MCP, runs `momentum_top3_picker.py`, writes the paper ledger. The Mac only POSTS what this produces (`top3_discord_push.py`). |
