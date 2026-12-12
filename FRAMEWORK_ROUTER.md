@@ -77,8 +77,20 @@ Grade what it sends, but treat a `GO` from it as provisional and do not let it
 promote a put to a trade on its own — `TAKE PUT 7-45DTE` remains the only put
 trade trigger, and it has still never fired.
 
-As of 2026-12-11 the nine live UW rules map like this (eight entry rules below,
-plus the `EXIT` rule above, which this table deliberately omits):
+**`WATCH 0-1DTE <$1 (calibrating)` is a RECORDER, not a signal.** Added
+2026-12-11. It is the only rule that filters on what a contract costs
+(`price` $0.20-$1.00) and it reports both calls and puts on purpose. Two
+reasons not to route it to a framework yet: its thresholds are unvalidated
+like the put rule's, and **the account cannot fund a 0DTE trade** — $13.07 of
+buying power across both accounts on that date, about $119 even after selling
+the CRWV call, where a $100 position is 84% of capital. Log what it sends to
+`alert_scores`; do not grade it as a trade candidate. Full reasoning, the
+friction table and the capital thresholds:
+`UW_agentic_claude/docs/UW_ALERT_FILTERS.md` §1.
+
+As of 2026-12-11 the ten live UW rules map like this (eight entry rules below,
+plus the `EXIT` rule and the 0DTE recorder above, which this table
+deliberately omits):
 
 | UW alert name | What it fires on | Paste |
 |---|---|---|
